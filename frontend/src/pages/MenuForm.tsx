@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { MenuInput, MenuStatus } from '../types';
 
 const EMPTY: MenuInput = {
@@ -13,6 +14,13 @@ const EMPTY: MenuInput = {
   notes: '',
 };
 
+const DEFAULT_MARGIN = 0.4;
+
+function suggestedPrice(cogs: number): number {
+  if (cogs <= 0) return 0;
+  return Math.round(cogs / (1 - DEFAULT_MARGIN) / 100) * 100;
+}
+
 export function MenuForm() {
   const { id } = useParams();
   const isEdit = !!id;
@@ -20,6 +28,14 @@ export function MenuForm() {
   const [form, setForm] = useState<MenuInput>(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [priceTouched, setPriceTouched] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
+  const [unitOptions, setUnitOptions] = useState<string[]>([]);
+
+  useEffect(() => {
+    api.settings.listOptions('menu_category').then((opts) => setCategoryOptions(opts.map((o) => o.value)));
+    api.settings.listOptions('menu_unit').then((opts) => setUnitOptions(opts.map((o) => o.value)));
+  }, []);
 
   useEffect(() => {
     if (isEdit) {
@@ -42,6 +58,22 @@ export function MenuForm() {
 
   function update<K extends keyof MenuInput>(key: K, value: MenuInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function handleCogsChange(value: string) {
+    const cogs = value === '' ? 0 : Number(value);
+    setForm((f) => {
+      const next = { ...f, cogs };
+      if (!isEdit && !priceTouched) {
+        next.selling_price = suggestedPrice(cogs);
+      }
+      return next;
+    });
+  }
+
+  function handlePriceChange(value: string) {
+    setPriceTouched(true);
+    update('selling_price', value === '' ? 0 : Number(value));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -96,23 +128,26 @@ export function MenuForm() {
         <div className="form-row">
           <div className="form-group">
             <label className="form-label">Kategori</label>
-            <input
-              className="form-control"
+            <SearchableSelect
               value={form.category ?? ''}
-              onChange={(e) => update('category', e.target.value)}
-              placeholder="Nasi Box"
+              onChange={(v) => update('category', v)}
+              options={categoryOptions}
+              placeholder="Pilih kategori"
             />
           </div>
           <div className="form-group">
             <label className="form-label">Unit</label>
-            <input
-              className="form-control"
+            <SearchableSelect
               value={form.unit ?? ''}
-              onChange={(e) => update('unit', e.target.value)}
-              placeholder="Box"
+              onChange={(v) => update('unit', v)}
+              options={unitOptions}
+              placeholder="Pilih unit"
             />
           </div>
         </div>
+        <p className="hint-text">
+          Tidak menemukan opsi? Tambahkan di halaman <strong>Setting</strong>.
+        </p>
 
         <div className="form-row">
           <div className="form-group">
@@ -122,8 +157,9 @@ export function MenuForm() {
               type="number"
               inputMode="numeric"
               min={0}
-              value={form.cogs}
-              onChange={(e) => update('cogs', Number(e.target.value))}
+              value={form.cogs === 0 ? '' : form.cogs}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => handleCogsChange(e.target.value)}
             />
           </div>
           <div className="form-group">
@@ -133,11 +169,15 @@ export function MenuForm() {
               type="number"
               inputMode="numeric"
               min={0}
-              value={form.selling_price}
-              onChange={(e) => update('selling_price', Number(e.target.value))}
+              value={form.selling_price === 0 ? '' : form.selling_price}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => handlePriceChange(e.target.value)}
             />
           </div>
         </div>
+        {!isEdit && !priceTouched && form.cogs > 0 && (
+          <p className="hint-text">Harga jual otomatis disarankan dengan margin 40% — masih bisa diubah manual.</p>
+        )}
 
         <div className="card" style={{ background: '#f0fdfa' }}>
           <div className="card-row">
