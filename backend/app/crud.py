@@ -5,6 +5,52 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas
 
+DEFAULT_OPTIONS: dict[str, list[str]] = {
+    "menu_category": ["Nasi Box", "Tumpeng", "Snack", "Dessert", "Beverage"],
+    "menu_unit": ["Box", "Pcs", "Porsi"],
+}
+
+
+# ---------- Dropdown Options ----------
+
+
+def get_options(db: Session, list_key: str) -> list[models.DropdownOption]:
+    stmt = (
+        select(models.DropdownOption)
+        .where(models.DropdownOption.list_key == list_key)
+        .order_by(models.DropdownOption.value)
+    )
+    return list(db.scalars(stmt))
+
+
+def create_option(db: Session, payload: schemas.DropdownOptionCreate) -> models.DropdownOption:
+    option = models.DropdownOption(list_key=payload.list_key, value=payload.value)
+    db.add(option)
+    db.commit()
+    db.refresh(option)
+    return option
+
+
+def get_option(db: Session, option_id: int) -> models.DropdownOption | None:
+    return db.get(models.DropdownOption, option_id)
+
+
+def delete_option(db: Session, option: models.DropdownOption) -> None:
+    db.delete(option)
+    db.commit()
+
+
+def seed_default_options(db: Session) -> None:
+    for list_key, values in DEFAULT_OPTIONS.items():
+        existing = db.scalars(
+            select(models.DropdownOption.id).where(models.DropdownOption.list_key == list_key)
+        ).first()
+        if existing is not None:
+            continue
+        for value in values:
+            db.add(models.DropdownOption(list_key=list_key, value=value))
+    db.commit()
+
 
 # ---------- Menu ----------
 

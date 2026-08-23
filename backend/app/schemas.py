@@ -54,7 +54,6 @@ class MenuOut(MenuBase):
 
 class CustomerBase(BaseModel):
     customer_name: str = Field(min_length=1)
-    company: str | None = None
     phone: str | None = None
     address: str | None = None
     notes: str | None = None
@@ -75,6 +74,22 @@ class CustomerOut(CustomerBase):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+# ---------- Dropdown Options (Settings) ----------
+
+
+class DropdownOptionCreate(BaseModel):
+    list_key: str = Field(min_length=1)
+    value: str = Field(min_length=1)
+
+
+class DropdownOptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    list_key: str
+    value: str
 
 
 # ---------- Order Items ----------

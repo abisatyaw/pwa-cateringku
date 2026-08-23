@@ -5,10 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .database import Base, engine
-from .routers import customers, menus, orders, reports
+from . import crud
+from .database import Base, SessionLocal, engine, run_startup_migrations
+from .routers import customers, menus, orders, reports, settings
 
+run_startup_migrations()
 Base.metadata.create_all(bind=engine)
+
+with SessionLocal() as db:
+    crud.seed_default_options(db)
 
 app = FastAPI(title="Catering Sales Tracker")
 
@@ -23,6 +28,7 @@ app.include_router(menus.router)
 app.include_router(customers.router)
 app.include_router(orders.router)
 app.include_router(reports.router)
+app.include_router(settings.router)
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 if FRONTEND_DIST.exists():
