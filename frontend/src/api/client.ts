@@ -10,8 +10,10 @@ import type {
   SalesReportRow,
 } from '../types';
 
+const API_BASE = import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api';
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
