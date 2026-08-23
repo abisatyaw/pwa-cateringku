@@ -1,3 +1,4 @@
+import calendar
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -18,11 +19,12 @@ def _period_range(
         return today, today
     if period == "week":
         start = today - timedelta(days=today.weekday())
-        return start, today
+        return start, start + timedelta(days=6)
     if period == "month":
-        return today.replace(day=1), today
+        last_day = calendar.monthrange(today.year, today.month)[1]
+        return today.replace(day=1), today.replace(day=last_day)
     if period == "year":
-        return today.replace(month=1, day=1), today
+        return today.replace(month=1, day=1), today.replace(month=12, day=31)
     if period == "custom":
         if not custom_from or not custom_to:
             raise HTTPException(
