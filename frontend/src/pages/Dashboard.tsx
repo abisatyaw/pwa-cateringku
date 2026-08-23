@@ -102,8 +102,15 @@ export function Dashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                     <YAxis tickFormatter={shortRupiah} tick={{ fontSize: 12 }} width={50} />
-                    <Tooltip formatter={(v: number) => formatRupiah(v)} />
-                    <Line type="monotone" dataKey="sales" stroke="#0f766e" strokeWidth={2} dot={false} />
+                    <Tooltip formatter={(v) => formatRupiah(Number(v))} />
+                    <Line
+                      type="monotone"
+                      dataKey="sales"
+                      stroke="#0f766e"
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               )}
@@ -119,11 +126,11 @@ export function Dashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                     <YAxis tickFormatter={shortRupiah} tick={{ fontSize: 12 }} width={50} />
-                    <Tooltip formatter={(v: number) => formatRupiah(v)} />
+                    <Tooltip formatter={(v) => formatRupiah(Number(v))} />
                     <Legend />
-                    <Bar dataKey="sales" name="Sales" fill="#0f766e" />
-                    <Bar dataKey="cogs" name="COGS" fill="#f59e0b" />
-                    <Bar dataKey="gross_profit" name="Profit" fill="#5eead4" />
+                    <Bar dataKey="sales" name="Sales" fill="#0f766e" isAnimationActive={false} />
+                    <Bar dataKey="cogs" name="COGS" fill="#f59e0b" isAnimationActive={false} />
+                    <Bar dataKey="gross_profit" name="Profit" fill="#5eead4" isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -143,13 +150,14 @@ export function Dashboard() {
                       cx="50%"
                       cy="50%"
                       outerRadius={90}
-                      label={(entry) => entry.category}
+                      label={(entry) => String(entry.name ?? '')}
+                      isAnimationActive={false}
                     >
                       {data.sales_by_category.map((_, i) => (
                         <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(v: number) => formatRupiah(v)} />
+                    <Tooltip formatter={(v) => formatRupiah(Number(v))} />
                   </PieChart>
                 </ResponsiveContainer>
               )}
