@@ -65,9 +65,7 @@ export function CustomerList() {
               <div className="card-row">
                 <div>
                   <div className="card-title">{c.customer_name}</div>
-                  <div className="card-subtitle">
-                    {c.company || '-'} {c.phone ? `· ${c.phone}` : ''}
-                  </div>
+                  <div className="card-subtitle">{c.phone || '-'}</div>
                 </div>
                 <button
                   className="btn-icon"

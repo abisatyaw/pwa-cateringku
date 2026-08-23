@@ -5,7 +5,6 @@ import type { CustomerInput } from '../types';
 
 const EMPTY: CustomerInput = {
   customer_name: '',
-  company: '',
   phone: '',
   address: '',
   notes: '',
@@ -24,7 +23,6 @@ export function CustomerForm() {
       api.customers.get(Number(id)).then((c) =>
         setForm({
           customer_name: c.customer_name,
-          company: c.company ?? '',
           phone: c.phone ?? '',
           address: c.address ?? '',
           notes: c.notes ?? '',
@@ -48,7 +46,6 @@ export function CustomerForm() {
     try {
       const payload: CustomerInput = {
         ...form,
-        company: form.company || null,
         phone: form.phone || null,
         address: form.address || null,
         notes: form.notes || null,
@@ -79,14 +76,6 @@ export function CustomerForm() {
             className="form-control"
             value={form.customer_name}
             onChange={(e) => update('customer_name', e.target.value)}
-          />
-        </div>
-        <div className="form-group">
-          <label className="form-label">Perusahaan</label>
-          <input
-            className="form-control"
-            value={form.company ?? ''}
-            onChange={(e) => update('company', e.target.value)}
           />
         </div>
         <div className="form-group">
