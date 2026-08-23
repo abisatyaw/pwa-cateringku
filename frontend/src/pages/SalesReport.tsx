@@ -72,14 +72,14 @@ export function SalesReport() {
     }
   }
 
-  const totals = useMemo(
-    () => ({
-      sales: rows.reduce((s, r) => s + r.sales, 0),
-      cogs: rows.reduce((s, r) => s + r.cogs, 0),
-      profit: rows.reduce((s, r) => s + r.gross_profit, 0),
-    }),
-    [rows]
-  );
+  const totals = useMemo(() => {
+    const counted = rows.filter((r) => r.status !== 'cancelled');
+    return {
+      sales: counted.reduce((s, r) => s + r.sales, 0),
+      cogs: counted.reduce((s, r) => s + r.cogs, 0),
+      profit: counted.reduce((s, r) => s + r.gross_profit, 0),
+    };
+  }, [rows]);
 
   return (
     <div>
@@ -94,8 +94,14 @@ export function SalesReport() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <input className="form-control" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-        <input className="form-control" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+        <div className="filter-group">
+          <label className="filter-label">Dari Tanggal</label>
+          <input className="form-control" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+        </div>
+        <div className="filter-group">
+          <label className="filter-label">Sampai Tanggal</label>
+          <input className="form-control" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+        </div>
       </div>
       <div className="filter-bar">
         <select className="form-control" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
@@ -127,7 +133,7 @@ export function SalesReport() {
       {error && <p className="error-text">{error}</p>}
 
       {!loading && rows.length > 0 && (
-        <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+        <div className="kpi-grid kpi-grid-3">
           <div className="kpi-card">
             <div className="kpi-label">Total Sales</div>
             <div className="kpi-value">{formatRupiah(totals.sales)}</div>
@@ -141,6 +147,11 @@ export function SalesReport() {
             <div className="kpi-value">{formatRupiah(totals.profit)}</div>
           </div>
         </div>
+      )}
+      {!loading && rows.length > 0 && (
+        <p className="hint-text" style={{ marginTop: -10, marginBottom: 14 }}>
+          Total tidak termasuk pesanan yang dibatalkan.
+        </p>
       )}
 
       {loading ? (
