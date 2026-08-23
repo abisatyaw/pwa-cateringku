@@ -9,6 +9,7 @@ import { OrderList } from './pages/OrderList';
 import { OrderForm } from './pages/OrderForm';
 import { OrderDetail } from './pages/OrderDetail';
 import { SalesReport } from './pages/SalesReport';
+import { Settings } from './pages/Settings';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true },
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { to: '/customer', label: 'Customer' },
   { to: '/pesanan', label: 'Pesanan' },
   { to: '/laporan', label: 'Laporan' },
+  { to: '/setting', label: 'Setting' },
 ];
 
 function App() {
@@ -51,6 +53,7 @@ function App() {
             <Route path="/pesanan/:id" element={<OrderDetail />} />
             <Route path="/pesanan/:id/edit" element={<OrderForm />} />
             <Route path="/laporan" element={<SalesReport />} />
+            <Route path="/setting" element={<Settings />} />
           </Routes>
         </main>
         <BottomNav />

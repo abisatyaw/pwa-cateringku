@@ -60,7 +60,6 @@ export interface MenuInput {
 export interface Customer {
   id: number;
   customer_name: string;
-  company: string | null;
   phone: string | null;
   address: string | null;
   notes: string | null;
@@ -71,10 +70,15 @@ export interface Customer {
 
 export interface CustomerInput {
   customer_name: string;
-  company: string | null;
   phone: string | null;
   address: string | null;
   notes: string | null;
+}
+
+export interface DropdownOption {
+  id: number;
+  list_key: string;
+  value: string;
 }
 
 export interface OrderItemInput {

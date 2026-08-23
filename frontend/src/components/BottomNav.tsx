@@ -6,6 +6,7 @@ const ITEMS = [
   { to: '/customer', label: 'Customer', icon: '👤' },
   { to: '/pesanan', label: 'Pesanan', icon: '📋' },
   { to: '/laporan', label: 'Laporan', icon: '📊' },
+  { to: '/setting', label: 'Setting', icon: '⚙️' },
 ];
 
 export function BottomNav() {

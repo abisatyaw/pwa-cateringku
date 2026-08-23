@@ -2,6 +2,7 @@ import type {
   Customer,
   CustomerInput,
   Dashboard,
+  DropdownOption,
   Menu,
   MenuInput,
   Order,
@@ -79,5 +80,16 @@ export const api = {
         search?: string;
       } = {}
     ) => request<SalesReportRow[]>(`/reports/sales${qs(params)}`),
+  },
+  settings: {
+    listOptions: (listKey: string) =>
+      request<DropdownOption[]>(`/settings/options${qs({ list_key: listKey })}`),
+    createOption: (listKey: string, value: string) =>
+      request<DropdownOption>('/settings/options', {
+        method: 'POST',
+        body: JSON.stringify({ list_key: listKey, value }),
+      }),
+    removeOption: (id: number) =>
+      request<{ deleted: boolean }>(`/settings/options/${id}`, { method: 'DELETE' }),
   },
 };
