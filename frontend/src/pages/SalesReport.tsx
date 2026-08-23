@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { Customer, SalesReportRow } from '../types';
@@ -185,7 +186,9 @@ export function SalesReport() {
                 <tr key={r.order_id}>
                   <td>{formatDate(r.order_date)}</td>
                   <td>{formatDate(r.event_date)}</td>
-                  <td>#{r.order_id}</td>
+                  <td>
+                    <Link to={`/pesanan/${r.order_id}`}>#{r.order_id}</Link>
+                  </td>
                   <td>{r.customer_name || '-'}</td>
                   <td>{r.event_name}</td>
                   <td>{r.event_type}</td>

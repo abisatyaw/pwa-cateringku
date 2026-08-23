@@ -273,22 +273,36 @@ def get_order(db: Session, order_id: int) -> models.Order | None:
 
 
 def _build_order_items(
-    db: Session, items: list[schemas.OrderItemCreate]
+    db: Session,
+    items: list[schemas.OrderItemCreate],
+    existing_items: list[models.OrderItem] | None = None,
 ) -> list[models.OrderItem]:
+    existing_by_menu = {i.menu_id: i for i in (existing_items or [])}
     result = []
     for item in items:
-        menu = db.get(models.Menu, item.menu_id)
-        if menu is None:
-            raise ValueError(f"Menu {item.menu_id} not found")
-        sales_total = item.quantity * menu.selling_price
-        cogs_total = item.quantity * menu.cogs
+        existing = existing_by_menu.get(item.menu_id)
+        if existing is not None:
+            # Item was already on this order - keep its frozen snapshot price
+            # instead of re-pulling the (possibly since-changed) menu price.
+            menu_name = existing.menu_name_snapshot
+            selling_price = existing.selling_price_snapshot
+            cogs = existing.cogs_snapshot
+        else:
+            menu = db.get(models.Menu, item.menu_id)
+            if menu is None:
+                raise ValueError(f"Menu {item.menu_id} not found")
+            menu_name = menu.menu_name
+            selling_price = menu.selling_price
+            cogs = menu.cogs
+        sales_total = item.quantity * selling_price
+        cogs_total = item.quantity * cogs
         result.append(
             models.OrderItem(
-                menu_id=menu.id,
-                menu_name_snapshot=menu.menu_name,
+                menu_id=item.menu_id,
+                menu_name_snapshot=menu_name,
                 quantity=item.quantity,
-                selling_price_snapshot=menu.selling_price,
-                cogs_snapshot=menu.cogs,
+                selling_price_snapshot=selling_price,
+                cogs_snapshot=cogs,
                 sales_total=sales_total,
                 cogs_total=cogs_total,
                 profit_total=sales_total - cogs_total,
@@ -312,12 +326,13 @@ def create_order(db: Session, payload: schemas.OrderCreate) -> models.Order:
 def update_order(
     db: Session, order: models.Order, payload: schemas.OrderUpdate
 ) -> models.Order:
+    existing_items = list(order.items)
     data = payload.model_dump(exclude={"items", "order_date"})
     for key, value in data.items():
         setattr(order, key, value)
     if payload.order_date is not None:
         order.order_date = payload.order_date
-    order.items = _build_order_items(db, payload.items)
+    order.items = _build_order_items(db, payload.items, existing_items=existing_items)
     db.commit()
     db.refresh(order)
     return order
