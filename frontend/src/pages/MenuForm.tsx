@@ -121,7 +121,7 @@ export function MenuForm() {
             className="form-control"
             value={form.menu_name}
             onChange={(e) => update('menu_name', e.target.value)}
-            placeholder="Nasi Box Ayam"
+            placeholder="Masukan Nama"
           />
         </div>
 
@@ -160,6 +160,7 @@ export function MenuForm() {
               value={form.cogs === 0 ? '' : form.cogs}
               onFocus={(e) => e.target.select()}
               onChange={(e) => handleCogsChange(e.target.value)}
+              placeholder="Masukan COGS"
             />
           </div>
           <div className="form-group">
@@ -172,6 +173,7 @@ export function MenuForm() {
               value={form.selling_price === 0 ? '' : form.selling_price}
               onFocus={(e) => e.target.select()}
               onChange={(e) => handlePriceChange(e.target.value)}
+              placeholder="Masukan Harga Jual"
             />
           </div>
         </div>

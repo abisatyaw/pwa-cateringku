@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
+interface Option {
+  value: string;
+  label: string;
+}
+
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  options: string[];
+  options: string[] | Option[];
   placeholder?: string;
+}
+
+function normalize(options: string[] | Option[]): Option[] {
+  return options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
 }
 
 export function SearchableSelect({ value, onChange, options, placeholder }: Props) {
@@ -23,10 +32,12 @@ export function SearchableSelect({ value, onChange, options, placeholder }: Prop
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filtered = options.filter((o) => o.toLowerCase().includes(search.toLowerCase()));
+  const normalized = normalize(options);
+  const selectedLabel = normalized.find((o) => o.value === value)?.label ?? '';
+  const filtered = normalized.filter((o) => o.label.toLowerCase().includes(search.toLowerCase()));
 
-  function selectOption(option: string) {
-    onChange(option);
+  function selectOption(option: Option) {
+    onChange(option.value);
     setOpen(false);
     setSearch('');
   }
@@ -36,7 +47,7 @@ export function SearchableSelect({ value, onChange, options, placeholder }: Prop
       <input
         className="form-control"
         placeholder={placeholder}
-        value={open ? search : value}
+        value={open ? search : selectedLabel}
         onFocus={() => {
           setOpen(true);
           setSearch('');
@@ -56,14 +67,14 @@ export function SearchableSelect({ value, onChange, options, placeholder }: Prop
           ) : (
             filtered.map((option) => (
               <div
-                key={option}
-                className={`searchable-select-option${option === value ? ' searchable-select-option-active' : ''}`}
+                key={option.value}
+                className={`searchable-select-option${option.value === value ? ' searchable-select-option-active' : ''}`}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   selectOption(option);
                 }}
               >
-                {option}
+                {option.label}
               </div>
             ))
           )}

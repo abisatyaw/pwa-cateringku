@@ -1,26 +1,3 @@
-export type EventType =
-  | 'wedding'
-  | 'meeting'
-  | 'gathering'
-  | 'seminar'
-  | 'corporate'
-  | 'family'
-  | 'birthday'
-  | 'government'
-  | 'other';
-
-export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  wedding: 'Pernikahan',
-  meeting: 'Meeting',
-  gathering: 'Gathering',
-  seminar: 'Seminar',
-  corporate: 'Korporat',
-  family: 'Keluarga',
-  birthday: 'Ulang Tahun',
-  government: 'Pemerintahan',
-  other: 'Lainnya',
-};
-
 export type OrderStatus = 'draft' | 'confirmed' | 'completed' | 'cancelled';
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
@@ -102,7 +79,7 @@ export interface OrderInput {
   event_date: string;
   customer_id: number | null;
   event_name: string;
-  event_type: EventType;
+  event_type: string;
   event_location: string | null;
   number_of_pax: number | null;
   notes: string | null;
@@ -118,7 +95,7 @@ export interface Order {
   customer_id: number | null;
   customer: Customer | null;
   event_name: string;
-  event_type: EventType;
+  event_type: string;
   event_location: string | null;
   number_of_pax: number | null;
   status: OrderStatus;
@@ -191,7 +168,7 @@ export interface SalesReportRow {
   event_date: string;
   customer_name: string | null;
   event_name: string;
-  event_type: EventType;
+  event_type: string;
   number_of_pax: number | null;
   sales: number;
   cogs: number;

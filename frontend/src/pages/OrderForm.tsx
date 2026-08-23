@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Customer, EventType, Menu, OrderInput, OrderStatus } from '../types';
-import { EVENT_TYPE_LABELS, ORDER_STATUS_LABELS } from '../types';
+import { SearchableSelect } from '../components/SearchableSelect';
+import type { Customer, Menu, OrderInput, OrderStatus } from '../types';
+import { ORDER_STATUS_LABELS } from '../types';
 import { formatRupiah, todayIso } from '../utils';
 
 interface LineItem {
@@ -14,7 +15,7 @@ const EMPTY_EVENT = {
   event_date: todayIso(),
   customer_id: null as number | null,
   event_name: '',
-  event_type: 'other' as EventType,
+  event_type: '',
   event_location: '',
   number_of_pax: null as number | null,
   notes: '',
@@ -29,6 +30,7 @@ export function OrderForm() {
   const [step, setStep] = useState(1);
   const [menus, setMenus] = useState<Menu[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [eventTypeOptions, setEventTypeOptions] = useState<string[]>([]);
   const [event, setEvent] = useState(EMPTY_EVENT);
   const [items, setItems] = useState<LineItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,7 @@ export function OrderForm() {
   useEffect(() => {
     api.menus.list({ status: 'active' }).then(setMenus);
     api.customers.list().then(setCustomers);
+    api.settings.listOptions('event_type').then((opts) => setEventTypeOptions(opts.map((o) => o.value)));
   }, []);
 
   useEffect(() => {
@@ -105,6 +108,10 @@ export function OrderForm() {
     }
     if (!event.event_name.trim()) {
       setError('Nama event wajib diisi.');
+      return false;
+    }
+    if (!event.event_type) {
+      setError('Jenis event wajib dipilih.');
       return false;
     }
     setError(null);
@@ -179,18 +186,15 @@ export function OrderForm() {
           </div>
           <div className="form-group">
             <label className="form-label">Customer</label>
-            <select
-              className="form-control"
-              value={event.customer_id ?? ''}
-              onChange={(e) => setEvent({ ...event, customer_id: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">- Tanpa customer -</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.customer_name}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              value={event.customer_id !== null ? String(event.customer_id) : ''}
+              onChange={(v) => setEvent({ ...event, customer_id: v ? Number(v) : null })}
+              options={[
+                { value: '', label: '- Tanpa customer -' },
+                ...customers.map((c) => ({ value: String(c.id), label: c.customer_name })),
+              ]}
+              placeholder="Pilih customer"
+            />
           </div>
           <div className="form-group">
             <label className="form-label">Nama Event *</label>
@@ -198,23 +202,18 @@ export function OrderForm() {
               className="form-control"
               value={event.event_name}
               onChange={(e) => setEvent({ ...event, event_name: e.target.value })}
-              placeholder="PT ABC Meeting"
+              placeholder="Masukan Nama Event"
             />
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Jenis Event</label>
-              <select
-                className="form-control"
+              <label className="form-label">Jenis Event *</label>
+              <SearchableSelect
                 value={event.event_type}
-                onChange={(e) => setEvent({ ...event, event_type: e.target.value as EventType })}
-              >
-                {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setEvent({ ...event, event_type: v })}
+                options={eventTypeOptions}
+                placeholder="Pilih jenis event"
+              />
             </div>
             <div className="form-group">
               <label className="form-label">Jumlah Pax</label>
@@ -236,7 +235,7 @@ export function OrderForm() {
               className="form-control"
               value={event.event_location}
               onChange={(e) => setEvent({ ...event, event_location: e.target.value })}
-              placeholder="Hotel XYZ"
+              placeholder="Masukan Lokasi Event"
             />
           </div>
           <div className="form-group">
@@ -273,14 +272,12 @@ export function OrderForm() {
       {step === 2 && (
         <div>
           <div className="form-row" style={{ marginBottom: 14 }}>
-            <select className="form-control" value={pickMenuId} onChange={(e) => setPickMenuId(e.target.value ? Number(e.target.value) : '')}>
-              <option value="">- Pilih menu -</option>
-              {menus.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.menu_name} ({formatRupiah(m.selling_price)})
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              value={pickMenuId === '' ? '' : String(pickMenuId)}
+              onChange={(v) => setPickMenuId(v ? Number(v) : '')}
+              options={menus.map((m) => ({ value: String(m.id), label: `${m.menu_name} (${formatRupiah(m.selling_price)})` }))}
+              placeholder="- Pilih menu -"
+            />
             <button type="button" className="btn btn-secondary" onClick={addItem}>
               + Tambah
             </button>
@@ -378,7 +375,7 @@ export function OrderForm() {
             <div className="card-title" style={{ marginBottom: 8 }}>
               {event.event_name}
             </div>
-            <div className="card-subtitle">{event.event_date} · {EVENT_TYPE_LABELS[event.event_type]}</div>
+            <div className="card-subtitle">{event.event_date} · {event.event_type}</div>
             <div className="card-subtitle">{event.event_location || 'Lokasi belum diisi'}</div>
           </div>
 

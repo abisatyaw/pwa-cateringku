@@ -8,6 +8,17 @@ from . import models, schemas
 DEFAULT_OPTIONS: dict[str, list[str]] = {
     "menu_category": ["Nasi Box", "Tumpeng", "Snack", "Dessert", "Beverage"],
     "menu_unit": ["Box", "Pcs", "Porsi"],
+    "event_type": [
+        "Pernikahan",
+        "Meeting",
+        "Gathering",
+        "Seminar",
+        "Korporat",
+        "Keluarga",
+        "Ulang Tahun",
+        "Pemerintahan",
+        "Lainnya",
+    ],
 }
 
 

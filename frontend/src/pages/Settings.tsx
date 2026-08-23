@@ -91,6 +91,7 @@ export function Settings() {
       </div>
       <OptionList title="Kategori Menu" listKey="menu_category" />
       <OptionList title="Unit Menu" listKey="menu_unit" />
+      <OptionList title="Jenis Event" listKey="event_type" />
     </div>
   );
 }

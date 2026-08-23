@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { Customer, SalesReportRow } from '../types';
-import { EVENT_TYPE_LABELS, ORDER_STATUS_LABELS } from '../types';
+import { ORDER_STATUS_LABELS } from '../types';
 import { formatDate, formatRupiah } from '../utils';
 
 type SortKey = keyof SalesReportRow;
@@ -9,6 +10,7 @@ type SortKey = keyof SalesReportRow;
 export function SalesReport() {
   const [rows, setRows] = useState<SalesReportRow[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [eventTypeOptions, setEventTypeOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,6 +25,7 @@ export function SalesReport() {
 
   useEffect(() => {
     api.customers.list().then(setCustomers);
+    api.settings.listOptions('event_type').then((opts) => setEventTypeOptions(opts.map((o) => o.value)));
   }, []);
 
   async function load() {
@@ -104,30 +107,30 @@ export function SalesReport() {
         </div>
       </div>
       <div className="filter-bar">
-        <select className="form-control" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-          <option value="">Semua Customer</option>
-          {customers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.customer_name}
-            </option>
-          ))}
-        </select>
-        <select className="form-control" value={eventType} onChange={(e) => setEventType(e.target.value)}>
-          <option value="">Semua Jenis Event</option>
-          {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select className="form-control" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Semua Status</option>
-          {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <SearchableSelect
+          value={customerId}
+          onChange={setCustomerId}
+          options={[
+            { value: '', label: 'Semua Customer' },
+            ...customers.map((c) => ({ value: String(c.id), label: c.customer_name })),
+          ]}
+          placeholder="Semua Customer"
+        />
+        <SearchableSelect
+          value={eventType}
+          onChange={setEventType}
+          options={[{ value: '', label: 'Semua Jenis Event' }, ...eventTypeOptions.map((v) => ({ value: v, label: v }))]}
+          placeholder="Semua Jenis Event"
+        />
+        <SearchableSelect
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: '', label: 'Semua Status' },
+            ...Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+          ]}
+          placeholder="Semua Status"
+        />
       </div>
 
       {error && <p className="error-text">{error}</p>}
@@ -185,7 +188,7 @@ export function SalesReport() {
                   <td>#{r.order_id}</td>
                   <td>{r.customer_name || '-'}</td>
                   <td>{r.event_name}</td>
-                  <td>{EVENT_TYPE_LABELS[r.event_type]}</td>
+                  <td>{r.event_type}</td>
                   <td className="num">{r.number_of_pax ?? '-'}</td>
                   <td className="num">{formatRupiah(r.sales)}</td>
                   <td className="num">{formatRupiah(r.cogs)}</td>

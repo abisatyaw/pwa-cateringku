@@ -3,17 +3,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-EventType = Literal[
-    "wedding",
-    "meeting",
-    "gathering",
-    "seminar",
-    "corporate",
-    "family",
-    "birthday",
-    "government",
-    "other",
-]
 OrderStatus = Literal["draft", "confirmed", "completed", "cancelled"]
 MenuStatus = Literal["active", "inactive"]
 
@@ -121,7 +110,7 @@ class OrderBase(BaseModel):
     event_date: date
     customer_id: int | None = None
     event_name: str = Field(min_length=1)
-    event_type: EventType
+    event_type: str = Field(min_length=1)
     event_location: str | None = None
     number_of_pax: int | None = Field(default=None, ge=0)
     notes: str | None = None
@@ -214,7 +203,7 @@ class SalesReportRow(BaseModel):
     event_date: date
     customer_name: str | None
     event_name: str
-    event_type: EventType
+    event_type: str
     number_of_pax: int | None
     sales: int
     cogs: int

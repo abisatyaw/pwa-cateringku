@@ -76,6 +76,7 @@ export function CustomerForm() {
             className="form-control"
             value={form.customer_name}
             onChange={(e) => update('customer_name', e.target.value)}
+            placeholder="Masukan Nama Customer"
           />
         </div>
         <div className="form-group">
@@ -85,6 +86,7 @@ export function CustomerForm() {
             type="tel"
             value={form.phone ?? ''}
             onChange={(e) => update('phone', e.target.value)}
+            placeholder="Nomor Telepon"
           />
         </div>
         <div className="form-group">

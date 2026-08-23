@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Order } from '../types';
-import { EVENT_TYPE_LABELS, ORDER_STATUS_LABELS } from '../types';
+import { ORDER_STATUS_LABELS } from '../types';
 import { formatDate, formatRupiah } from '../utils';
 
 export function OrderDetail() {
@@ -85,7 +85,7 @@ export function OrderDetail() {
         </div>
         <div className="card-row" style={{ marginTop: 8 }}>
           <span className="card-subtitle">Jenis Event</span>
-          <strong>{EVENT_TYPE_LABELS[order.event_type]}</strong>
+          <strong>{order.event_type}</strong>
         </div>
         <div className="card-row" style={{ marginTop: 8 }}>
           <span className="card-subtitle">Lokasi</span>

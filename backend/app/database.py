@@ -16,6 +16,19 @@ class Base(DeclarativeBase):
     pass
 
 
+EVENT_TYPE_MIGRATION = {
+    "wedding": "Pernikahan",
+    "meeting": "Meeting",
+    "gathering": "Gathering",
+    "seminar": "Seminar",
+    "corporate": "Korporat",
+    "family": "Keluarga",
+    "birthday": "Ulang Tahun",
+    "government": "Pemerintahan",
+    "other": "Lainnya",
+}
+
+
 def run_startup_migrations() -> None:
     """Small hand-rolled migrations for schema changes made after the initial
     create_all. No Alembic in this MVP, so these are one-off, idempotent
@@ -24,4 +37,13 @@ def run_startup_migrations() -> None:
         columns = conn.execute(text("PRAGMA table_info(customers)")).fetchall()
         if columns and any(col[1] == "company" for col in columns):
             conn.execute(text("ALTER TABLE customers DROP COLUMN company"))
+            conn.commit()
+
+        order_columns = conn.execute(text("PRAGMA table_info(orders)")).fetchall()
+        if order_columns:
+            for old_value, new_value in EVENT_TYPE_MIGRATION.items():
+                conn.execute(
+                    text("UPDATE orders SET event_type = :new WHERE event_type = :old"),
+                    {"new": new_value, "old": old_value},
+                )
             conn.commit()
