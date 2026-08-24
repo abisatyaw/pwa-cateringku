@@ -24,6 +24,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 app.include_router(menus.router)
 app.include_router(customers.router)
 app.include_router(orders.router)
